@@ -1,0 +1,21 @@
+# Runs on GitHub when DPC's release job has pushed a finished release to a branch upload/<tag>; publish.mjs, which comes
+# along in that branch, says what happens then and why. This file has its place on the release repository's main branch:
+# GitHub takes no workflow from the job's key, so what the job pushes stands on top of main and has this in it as it is there.
+# It uses the token GitHub makes for the one run, and nobody else's action.
+name: Publish a release
+on:
+  push:
+    branches: ['upload/**']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Fetch what was pushed
+        run: git init -q . && git fetch -q --depth 1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "$GITHUB_SHA" && git checkout -q FETCH_HEAD
+      - name: Check it, publish it, read it back
+        run: node publish.mjs || { sleep 30; node publish.mjs; } || { sleep 120; node publish.mjs; }
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
