@@ -8,6 +8,10 @@ on:
     branches: ['upload/**']
 permissions:
   contents: write
+# the same release handed over again, while GitHub had not got to it yet: only the newer one
+concurrency:
+  group: ${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   publish:
     runs-on: ubuntu-latest
